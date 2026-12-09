@@ -1,0 +1,3 @@
+export default function PaymentComplete(){
+ return <main className="app-shell"><section className="content-page"><p className="eyebrow">PAYMENT RETURN</p><h1>THANK YOU, <em>OPERATOR.</em></h1><div className="panel" style={{padding:24,maxWidth:650}}><h2>WE ARE CONFIRMING YOUR PAYMENT.</h2><p className="muted">Your items or membership are activated only after Paystack's signed server notification is verified. This page alone does not confirm payment. If your balance does not update shortly, contact support with your payment reference.</p><a className="primary-btn" href="/">RETURN TO BATTLE X</a></div></section></main>
+}

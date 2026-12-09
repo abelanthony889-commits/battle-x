@@ -1,0 +1,127 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+model User {
+  id String @id @default(cuid())
+  username String @unique
+  email String @unique
+  passwordHash String
+  coins Int @default(0)
+  level Int @default(1)
+  experience Int @default(0)
+  role String @default("PLAYER")
+  createdAt DateTime @default(now())
+  matches MatchPlayer[]
+  purchases Purchase[]
+  paymentTransactions PaymentTransaction[]
+  subscriptions Subscription[]
+}
+model Match {
+  id String @id @default(cuid())
+  mode String
+  status String @default("WAITING")
+  startedAt DateTime?
+  endedAt DateTime?
+  players MatchPlayer[]
+}
+model MatchPlayer {
+  id String @id @default(cuid())
+  userId String
+  matchId String
+  placement Int?
+  eliminations Int @default(0)
+  user User @relation(fields:[userId],references:[id])
+  match Match @relation(fields:[matchId],references:[id])
+  @@unique([userId,matchId])
+}
+model Purchase {
+  id String @id @default(cuid())
+  userId String
+  provider String
+  providerReference String @unique
+  amountKobo Int
+  currency String @default("NGN")
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId],references:[id])
+}
+
+
+model PaymentTransaction {
+  id String @id @default(cuid())
+  userId String
+  provider String
+  reference String @unique
+  amountKobo Int
+  currency String @default("NGN")
+  purpose String
+  itemCode String
+  status String @default("PENDING")
+  providerPayload Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields:[userId], references:[id])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model Subscription {
+  id String @id @default(cuid())
+  userId String
+  planCode String
+  providerReference String @unique
+  status String @default("PENDING")
+  startsAt DateTime?
+  endsAt DateTime?
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId], references:[id])
+}
+
+model AdReward {
+  id String @id @default(cuid())
+  userId String
+  provider String
+  eventId String @unique
+  rewardCoins Int
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  @@index([userId, createdAt])
+}
+
+model Sponsorship {
+  id String @id @default(cuid())
+  sponsorName String
+  tournamentName String
+  amountKobo Int
+  currency String @default("NGN")
+  status String @default("PENDING")
+  contactEmail String
+  createdAt DateTime @default(now())
+}
+
+model Cosmetic {
+  id String @id @default(cuid())
+  code String @unique
+  name String
+  priceCoins Int
+  active Boolean @default(true)
+}
+
+model OwnedCosmetic {
+  id String @id @default(cuid())
+  userId String
+  cosmeticCode String
+  paymentReference String @unique
+  createdAt DateTime @default(now())
+  @@index([userId])
+}
+
+model AdRevenue {
+  id String @id @default(cuid())
+  provider String
+  reportReference String @unique
+  amountKobo Int
+  currency String @default("NGN")
+  periodStart DateTime
+  periodEnd DateTime
+  createdAt DateTime @default(now())
+}
